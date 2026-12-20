@@ -193,20 +193,49 @@ class ButtonWithText extends StatelessWidget {
   }
 }
 
-class TextSection extends StatelessWidget {
+// STATEFUL: manages its own state (_expanded), like TapboxA
+class TextSection extends StatefulWidget {
   TextSection({super.key, required this.description});
 
   final String description;
 
   @override
+  State<TextSection> createState() => _TextSectionState();
+}
+
+class _TextSectionState extends State<TextSection> {
+  bool _expanded = false;
+
+  void _toggleExpanded() {
+    setState(() {
+      _expanded = !_expanded;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.all(32),
-      child: Text(description, softWrap: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.description,
+            softWrap: true,
+            maxLines: _expanded ? null : 3,
+            overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+          ),
+          TextButton(
+            onPressed: _toggleExpanded,
+            child: Text(_expanded ? 'Show less' : 'Read more'),
+          ),
+        ],
+      ),
     );
   }
 }
 
+// STATEFUL: manages its own state (_isFavorited and _favoriteCount)
 class FavoriteWidget extends StatefulWidget {
   FavoriteWidget({super.key});
 
@@ -228,6 +257,14 @@ class _FavoriteWidgetState extends State<FavoriteWidget> {
         _isFavorited = true;
       }
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _isFavorited ? 'Added to favorites' : 'Removed from favorites',
+        ),
+        duration: Duration(seconds: 1),
+      ),
+    );
   }
 
   @override
